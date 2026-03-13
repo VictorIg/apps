@@ -204,3 +204,29 @@ export function scoreToBand(score, lowLabel, highLabel) {
 export function toMultilineText(value) {
   return Array.isArray(value) ? value.join("\n") : String(value ?? "");
 }
+
+export function computeDegreeCost(programme) {
+  const years = programme.durationYears;
+  if (!years) return { low: null, high: null };
+  const annualLow = programme.annualCostLow;
+  const annualHigh = programme.annualCostHigh;
+  return {
+    low: annualLow != null ? Math.round(annualLow * years) : null,
+    high: annualHigh != null ? Math.round(annualHigh * years) : null,
+  };
+}
+
+export function formatDegreeCost(programme) {
+  const { low, high } = computeDegreeCost(programme);
+  if (low == null && high == null) return "n/a";
+  return formatRange(low, high);
+}
+
+export function formatRankBadge(institution) {
+  if (!institution) return "";
+  const qs = institution.qsWorldRank;
+  const band = institution.rankingBand;
+  if (qs) return `QS #${qs}`;
+  if (band && band !== "unranked") return band;
+  return "";
+}

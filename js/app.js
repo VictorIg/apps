@@ -18,7 +18,7 @@ function normalizeRoute(route) {
   if (["compare", "shortlist", "planner", "saved"].includes(route)) {
     return "saved";
   }
-  if (["programmes", "careers"].includes(route)) {
+  if (["programmes", "careers", "cities"].includes(route)) {
     return route;
   }
   return null;

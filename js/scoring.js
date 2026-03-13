@@ -128,6 +128,42 @@ function normalizeAdmissionsFit(programme, preferences) {
   return clamp(score, 0, 100);
 }
 
+function normalizeReputationFit(programme) {
+  const inst = programme.institution;
+  if (!inst) return 45;
+
+  let score;
+  const band = inst.rankingBand;
+  if (band === "top-100") {
+    score = 90;
+  } else if (band === "101-250") {
+    score = 75;
+  } else if (band === "251-500") {
+    score = 60;
+  } else if (band === "501+") {
+    score = 45;
+  } else {
+    const instType = programme.institutionType;
+    score = instType && instType.includes("applied") ? 50 : 45;
+  }
+
+  const accreditations = inst.accreditations ?? "";
+  const accreditationBonuses = ["AACSB", "EQUIS", "AMBA", "EPAS"];
+  let accreditationBonus = 0;
+  for (const accreditation of accreditationBonuses) {
+    if (accreditations.includes(accreditation)) {
+      accreditationBonus += 5;
+    }
+  }
+  score += Math.min(accreditationBonus, 15);
+
+  if (inst.studentSatisfactionScore != null && inst.studentSatisfactionScore > 7.5) {
+    score += 8;
+  }
+
+  return clamp(score, 0, 100);
+}
+
 export function computeProgrammeScore(programme, preferences) {
   const subScores = {
     budgetFit: Math.round(normalizeBudgetFit(programme, preferences)),
@@ -136,16 +172,19 @@ export function computeProgrammeScore(programme, preferences) {
     languageInternshipFit: Math.round(normalizeLanguageFit(programme, preferences)),
     locationCityFit: Math.round(normalizeLocationFit(programme, preferences)),
     admissionsFeasibility: Math.round(normalizeAdmissionsFit(programme, preferences)),
+    institutionReputation: Math.round(normalizeReputationFit(programme)),
   };
 
   const totalScore = Math.round(
-    (subScores.budgetFit * 0.25)
-    + (subScores.academicStyleFit * 0.20)
-    + (subScores.careerOptionalityFit * 0.20)
-    + (subScores.languageInternshipFit * 0.15)
-    + (subScores.locationCityFit * 0.10)
-    + (subScores.admissionsFeasibility * 0.10)
+    (subScores.budgetFit * 0.22)
+    + (subScores.academicStyleFit * 0.18)
+    + (subScores.careerOptionalityFit * 0.18)
+    + (subScores.languageInternshipFit * 0.14)
+    + (subScores.locationCityFit * 0.08)
+    + (subScores.admissionsFeasibility * 0.08)
+    + (subScores.institutionReputation * 0.12)
   );
 
   return { totalScore, subScores };
 }
+

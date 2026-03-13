@@ -1042,3 +1042,158 @@ label select {
   white-space: normal;
   line-height: 1.2;
 }
+
+/* ─── New feature styles ─── */
+
+/* Card header layout for radar + score */
+.card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Radar chart */
+.radar-chart {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Ranking badge chips */
+.chip-rank {
+  background: linear-gradient(135deg, rgba(143,184,255,0.22), rgba(126,87,255,0.22));
+  border-color: rgba(143,184,255,0.35);
+  color: #dfe9ff;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+/* Accreditation accent chips */
+.chip-accent {
+  background: rgba(112,255,193,0.12);
+  border-color: rgba(112,255,193,0.3);
+  color: #b3ffe0;
+  font-size: 0.82rem;
+}
+
+/* Application checklist */
+.checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.checklist-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--muted);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.checklist-item:hover {
+  border-color: rgba(255,255,255,0.18);
+}
+
+.checklist-item input[type="checkbox"] {
+  width: auto;
+  accent-color: #70ffc1;
+  cursor: pointer;
+}
+
+.checklist-item:has(input:checked) {
+  background: rgba(112,255,193,0.1);
+  border-color: rgba(112,255,193,0.25);
+  color: #e0fff2;
+}
+
+/* Deadline timeline */
+.timeline {
+  display: grid;
+  gap: 0;
+  margin-top: 1rem;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: 1.5rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  align-items: center;
+}
+
+.timeline-date {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.timeline-date small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.timeline-detail {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.timeline-detail button {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.88rem;
+}
+
+.timeline-detail .muted {
+  font-size: 0.85rem;
+}
+
+.timeline-urgent .timeline-date strong {
+  color: #ff9c6b;
+}
+.timeline-soon .timeline-date strong {
+  color: #ffdf8b;
+}
+.timeline-past .timeline-date strong {
+  color: #ff7070;
+  text-decoration: line-through;
+}
+.timeline-past .timeline-date small {
+  color: #ff7070;
+}
+
+/* City comparison grid */
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+}
+
+.city-card .section-header {
+  margin-bottom: 0.5rem;
+}
+
+/* Responsive for new features */
+@media (max-width: 760px) {
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .card-header-right {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .city-grid {
+    grid-template-columns: 1fr;
+  }
+}

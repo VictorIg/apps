@@ -2,10 +2,13 @@ import { ANNUAL_COST_BUCKET_OPTIONS, deriveFilteredProgrammes, getActiveFilterCh
 import { computeProgrammeScore } from "./scoring.js";
 import {
   average,
+  computeDegreeCost,
   escapeHtml,
   formatBooleanLabel,
   formatCurrency,
+  formatDegreeCost,
   formatRange,
+  formatRankBadge,
   formatScoreLabel,
   scoreToBand,
   titleCase,
@@ -15,6 +18,7 @@ const NAV_ITEMS = [
   ["programmes", "Programmes"],
   ["careers", "Careers"],
   ["saved", "Saved"],
+  ["cities", "Cities"],
 ];
 
 
@@ -102,6 +106,84 @@ function getProgrammeMatchMetrics(state) {
     profileFitCount,
     matchingNow: state.filteredProgrammes.length,
   };
+}
+
+const CHECKLIST_ITEMS = [
+  { key: "transcriptReady", label: "Transcript ready" },
+  { key: "englishProofSent", label: "English proof sent" },
+  { key: "applied", label: "Applied" },
+  { key: "offerReceived", label: "Offer received" },
+  { key: "accepted", label: "Accepted" },
+];
+
+function renderRadarChart(subScores, size = 120) {
+  const keys = Object.keys(subScores);
+  const count = keys.length;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = size / 2 - 12;
+  const angleStep = (2 * Math.PI) / count;
+
+  function polarToXY(value, index) {
+    const angle = angleStep * index - Math.PI / 2;
+    const r = (value / 100) * radius;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  }
+
+  const gridLines = [25, 50, 75, 100].map((level) => {
+    const points = keys.map((_, i) => polarToXY(level, i).join(",")).join(" ");
+    return `<polygon points="${points}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.5"/>`;
+  }).join("");
+
+  const axisLines = keys.map((_, i) => {
+    const [x, y] = polarToXY(100, i);
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>`;
+  }).join("");
+
+  const dataPoints = keys.map((key, i) => polarToXY(subScores[key], i).join(",")).join(" ");
+
+  const labels = keys.map((key, i) => {
+    const [x, y] = polarToXY(115, i);
+    const shortLabel = key.replace(/([A-Z])/g, " $1").trim().split(" ").map(w => w[0]).join("");
+    return `<text x="${x}" y="${y}" fill="rgba(255,255,255,0.5)" font-size="7" text-anchor="middle" dominant-baseline="central">${escapeHtml(shortLabel)}</text>`;
+  }).join("");
+
+  return `
+    <svg class="radar-chart" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
+      ${gridLines}
+      ${axisLines}
+      <polygon points="${dataPoints}" fill="rgba(99,179,237,0.2)" stroke="rgb(99,179,237)" stroke-width="1.5"/>
+      ${labels}
+    </svg>
+  `;
+}
+
+function renderRankingBadge(programme) {
+  const badge = formatRankBadge(programme.institution);
+  if (!badge) return "";
+  return `<span class="chip chip-rank">${escapeHtml(badge)}</span>`;
+}
+
+function renderChecklist(programmeId, plannerData) {
+  const data = plannerData[programmeId] ?? {};
+  return `
+    <div class="checklist">
+      ${CHECKLIST_ITEMS.map((item) => `
+        <label class="checklist-item">
+          <input type="checkbox" data-collection="plannerData" data-id="${programmeId}" data-field="${item.key}" ${data[item.key] ? "checked" : ""}>
+          <span>${escapeHtml(item.label)}</span>
+        </label>
+      `).join("")}
+    </div>
+  `;
+}
+
+function getRecommendations(programme, allProgrammes, preferences, limit = 4) {
+  return allProgrammes
+    .filter((p) => p.id !== programme.id && p.fieldFamily === programme.fieldFamily)
+    .map((p) => ({ ...p, scoring: computeProgrammeScore(p, preferences) }))
+    .sort((a, b) => Math.abs(a.scoring.totalScore - programme.scoring.totalScore) - Math.abs(b.scoring.totalScore - programme.scoring.totalScore))
+    .slice(0, limit);
 }
 
 function renderLoading() {
@@ -238,13 +320,16 @@ function renderProgrammeCard(programme, state) {
     <article class="programme-card">
       <div class="card-header">
         <div>
-          <p class="card-kicker">${escapeHtml(programme.fieldFamily)} - ${escapeHtml(programme.degreeType)}</p>
+          <p class="card-kicker">${escapeHtml(programme.fieldFamily)} - ${escapeHtml(programme.degreeType)} ${renderRankingBadge(programme)}</p>
           <h3>${escapeHtml(programme.programmeName)}</h3>
           <p class="programme-meta">${escapeHtml(programme.institutionName)} - ${escapeHtml(programme.city)}, ${escapeHtml(programme.country)}</p>
         </div>
-        <div class="score-badge score-${formatScoreLabel(programme.scoring.totalScore).toLowerCase()}">
-          <span>${programme.scoring.totalScore}</span>
-          <small>${formatScoreLabel(programme.scoring.totalScore)}</small>
+        <div class="card-header-right">
+          ${renderRadarChart(programme.scoring.subScores, 80)}
+          <div class="score-badge score-${formatScoreLabel(programme.scoring.totalScore).toLowerCase()}">
+            <span>${programme.scoring.totalScore}</span>
+            <small>${formatScoreLabel(programme.scoring.totalScore)}</small>
+          </div>
         </div>
       </div>
       <div class="card-grid compact-grid">
@@ -257,8 +342,8 @@ function renderProgrammeCard(programme, state) {
           <strong>${annualAverage != null ? formatRange(programme.annualCostLow, programme.annualCostHigh) : "Cost data incomplete"}</strong>
         </div>
         <div>
-          <span>Living / month</span>
-          <strong>${formatRange(programme.livingCostMonthlyLow, programme.livingCostMonthlyHigh)}</strong>
+          <span>Degree total</span>
+          <strong>${formatDegreeCost(programme)}</strong>
         </div>
         <div>
           <span>Language</span>
@@ -487,9 +572,12 @@ function renderComparePanel(state) {
                 <button data-action="toggle-compare" data-id="${programme.id}">Remove</button>
               </div>
             </div>
+            ${renderRadarChart(programme.scoring.subScores, 100)}
             <dl class="compare-list">
               <div><dt>Total score</dt><dd>${programme.scoring.totalScore}</dd></div>
+              <div><dt>Ranking</dt><dd>${escapeHtml(formatRankBadge(programme.institution) || "Unranked")}</dd></div>
               <div class="${programme.id === compareBy.annualBest ? "compare-best" : programme.id === compareBy.annualWorst ? "compare-worst" : ""}"><dt>Annual total</dt><dd>${formatRange(programme.annualCostLow, programme.annualCostHigh)}</dd></div>
+              <div><dt>Degree total</dt><dd>${formatDegreeCost(programme)}</dd></div>
               <div class="${programme.id === compareBy.tuitionBest ? "compare-best" : programme.id === compareBy.tuitionWorst ? "compare-worst" : ""}"><dt>Tuition</dt><dd>${formatCurrency(programme.tuitionEU)}</dd></div>
               <div class="${programme.id === compareBy.livingBest ? "compare-best" : programme.id === compareBy.livingWorst ? "compare-worst" : ""}"><dt>Living / month</dt><dd>${formatRange(programme.livingCostMonthlyLow, programme.livingCostMonthlyHigh)}</dd></div>
               <div><dt>Degree</dt><dd>${escapeHtml(programme.degreeType)}</dd></div>
@@ -595,7 +683,7 @@ function renderSaved(state) {
         ${shortlisted.length ? `<div class="programme-results saved-results">${shortlisted.map((programme) => `
           <article class="panel shortlist-panel">
             <div class="section-header">
-              <div><p class="eyebrow">${escapeHtml(programme.fieldFamily)}</p><h2>${escapeHtml(programme.programmeName)}</h2><p>${escapeHtml(programme.institutionName)} - ${escapeHtml(programme.city)}</p></div>
+              <div><p class="eyebrow">${escapeHtml(programme.fieldFamily)} ${renderRankingBadge(programme)}</p><h2>${escapeHtml(programme.programmeName)}</h2><p>${escapeHtml(programme.institutionName)} - ${escapeHtml(programme.city)}</p></div>
               <div class="button-row">
                 <button data-action="open-detail" data-id="${programme.id}">Details</button>
                 <button data-action="toggle-compare" data-id="${programme.id}" class="${state.compareList.includes(programme.id) ? "is-active" : ""}">Compare</button>
@@ -604,15 +692,17 @@ function renderSaved(state) {
             </div>
             <div class="card-grid compact-grid">
               <div><span>Tuition</span><strong>${formatCurrency(programme.tuitionEU)}</strong></div>
-              <div><span>Annual total</span><strong>${formatRange(programme.annualCostLow, programme.annualCostHigh)}</strong></div>
-              <div><span>Language</span><strong>${escapeHtml(programme.teachingLanguage || (programme.fullyEnglish ? "English" : "Mixed"))}</strong></div>
+              <div><span>Degree total</span><strong>${formatDegreeCost(programme)}</strong></div>
+              <div><span>Deadline</span><strong>${escapeHtml(programme.applicationDeadline || "Check page")}</strong></div>
               <div><span>Score</span><strong>${programme.scoring.totalScore}</strong></div>
             </div>
+            ${renderChecklist(programme.id, state.plannerData)}
             <p class="subtle-note">${escapeHtml(getPlacementNote(programme))}</p>
             <label><span>Programme notes</span><textarea data-collection="programmeNotes" data-id="${programme.id}" data-field="general">${escapeHtml(state.programmeNotes[programme.id]?.general ?? "")}</textarea></label>
           </article>
         `).join("")}</div>` : `<p class="empty-state">No shortlist items yet. Save a few strong candidates from the explorer first.</p>`}
       </section>
+      ${renderDeadlineTimeline(shortlisted)}
     </section>
   `;
 }
@@ -641,14 +731,17 @@ function renderDetailModal(state) {
           <a href="${escapeHtml(programme.officialProgrammeUrl)}" target="_blank" rel="noreferrer">Programme page</a>
           <a href="${escapeHtml(programme.officialTuitionUrl || programme.officialProgrammeUrl)}" target="_blank" rel="noreferrer">Tuition page</a>
           <a href="${escapeHtml(programme.officialAdmissionsUrl || programme.officialProgrammeUrl)}" target="_blank" rel="noreferrer">Admissions page</a>
+          ${programme.institution?.openDayUrl ? `<a href="${escapeHtml(programme.institution.openDayUrl)}" target="_blank" rel="noreferrer">Open day</a>` : ""}
           <button data-action="scroll-detail" data-target="detail-institution">Institution</button>
           <button data-action="scroll-detail" data-target="detail-city">City</button>
         </div>
         ${renderProgrammeDataSignals(programme)}
+        ${renderRadarChart(programme.scoring.subScores, 140)}
         <div class="card-grid compact-grid">
           <div><span>Tuition</span><strong>${formatCurrency(programme.tuitionEU)}</strong></div>
           <div><span>Living / month</span><strong>${formatRange(programme.livingCostMonthlyLow, programme.livingCostMonthlyHigh)}</strong></div>
           <div><span>Annual total</span><strong>${formatRange(programme.annualCostLow, programme.annualCostHigh)}</strong></div>
+          <div><span>Degree total</span><strong>${formatDegreeCost(programme)}</strong></div>
           <div><span>Language</span><strong>${escapeHtml(programme.teachingLanguage || (programme.fullyEnglish ? "English" : "Mixed"))}</strong></div>
           <div><span>Duration</span><strong>${escapeHtml(programme.durationYears ? `${programme.durationYears} years` : "n/a")}</strong></div>
           <div><span>Application deadline</span><strong>${escapeHtml(programme.applicationDeadline || "Check official page")}</strong></div>
@@ -664,10 +757,15 @@ function renderDetailModal(state) {
             <h3>Institution and city</h3>
             <p>${escapeHtml(programme.institution?.notes || "No institution note.")}</p>
             <div class="chip-group">
+              ${renderRankingBadge(programme)}
               <span class="chip">${escapeHtml(programme.institutionType || "Institution type unknown")}</span>
               <span class="chip">Housing pressure ${escapeHtml(programme.housingPressureScore ?? "n/a")}</span>
+              ${programme.institution?.accreditations ? `<span class="chip chip-accent">${escapeHtml(programme.institution.accreditations)}</span>` : ""}
+              ${programme.institution?.studentSatisfactionScore ? `<span class="chip">Satisfaction ${programme.institution.studentSatisfactionScore}/10</span>` : ""}
+              ${programme.institution?.graduateEmploymentRate ? `<span class="chip">Employment ${programme.institution.graduateEmploymentRate}%</span>` : ""}
               <span class="chip chip-subtle">Institution checked ${escapeHtml(programme.institution?.sourceDateChecked || "n/a")}</span>
             </div>
+            ${programme.institution?.nationalRankLabel ? `<p class="muted">${escapeHtml(programme.institution.nationalRankLabel)}</p>` : ""}
           </section>
           <section id="detail-city">
             <h3>City info</h3>
@@ -688,6 +786,11 @@ function renderDetailModal(state) {
             <p class="muted">${escapeHtml(programme.admissionsNotes || "No admissions notes in dataset.")}</p>
           </section>
         </div>
+        ${(() => { const recs = getRecommendations(programme, state.allProgrammes, state.preferences); return recs.length ? `
+        <section>
+          <h3>Similar programmes</h3>
+          <div class="chip-group">${recs.map((r) => `<button class="chip" data-action="open-detail" data-id="${r.id}">${escapeHtml(r.programmeName)} (${r.scoring.totalScore})</button>`).join("")}</div>
+        </section>` : ""; })()}
         <label><span>Notes</span><textarea data-collection="programmeNotes" data-id="${programme.id}" data-field="general">${escapeHtml(note.general ?? "")}</textarea></label>
       </aside>
     </div>
@@ -697,6 +800,80 @@ function renderDetailModal(state) {
 export function renderPrintSummary(state) {
   const shortlisted = state.shortlist.map((id) => getProgrammeById(state, id)).filter(Boolean);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Uni Shortlist Summary</title><style>body{font-family:Georgia,serif;padding:32px;color:#111}h1,h2{margin-bottom:8px}section{margin-bottom:28px}.card{border:1px solid #ccc;padding:16px;margin-bottom:16px;border-radius:12px}</style></head><body><h1>Uni shortlist summary</h1><p>Generated from the local decision app.</p><section><h2>Preferences</h2><pre>${escapeHtml(JSON.stringify(state.preferences, null, 2))}</pre></section><section><h2>Shortlist</h2>${shortlisted.map((programme) => `<article class="card"><h3>${escapeHtml(programme.programmeName)}</h3><p>${escapeHtml(programme.institutionName)} - ${escapeHtml(programme.city)}, ${escapeHtml(programme.country)}</p><p>Tuition ${formatCurrency(programme.tuitionEU)} - Annual ${formatRange(programme.annualCostLow, programme.annualCostHigh)} - Score ${programme.scoring.totalScore}</p><p>${escapeHtml(state.programmeNotes[programme.id]?.general ?? "")}</p></article>`).join("")}</section></body></html>`;
+}
+
+function renderDeadlineTimeline(shortlisted) {
+  const withDeadlines = shortlisted
+    .filter((p) => p.applicationDeadline)
+    .sort((a, b) => {
+      const dateA = new Date(a.applicationDeadline.replace(/^(\d{1,2})\s/, "$1 "));
+      const dateB = new Date(b.applicationDeadline.replace(/^(\d{1,2})\s/, "$1 "));
+      return (Number.isNaN(dateA.getTime()) ? 1e15 : dateA.getTime()) - (Number.isNaN(dateB.getTime()) ? 1e15 : dateB.getTime());
+    });
+  if (!withDeadlines.length) return "";
+  return `
+    <section class="panel">
+      <div class="section-header"><div><p class="eyebrow">Timeline</p><h2>Application deadlines</h2></div></div>
+      <div class="timeline">
+        ${withDeadlines.map((p) => {
+          const deadlineDate = new Date(p.applicationDeadline.replace(/^(\d{1,2})\s/, "$1 "));
+          const now = new Date();
+          const daysLeft = Number.isNaN(deadlineDate.getTime()) ? null : Math.ceil((deadlineDate - now) / (1000 * 60 * 60 * 24));
+          const urgency = daysLeft != null && daysLeft < 0 ? "past" : daysLeft != null && daysLeft < 30 ? "urgent" : daysLeft != null && daysLeft < 90 ? "soon" : "normal";
+          return `
+            <div class="timeline-item timeline-${urgency}">
+              <div class="timeline-date"><strong>${escapeHtml(p.applicationDeadline)}</strong>${daysLeft != null ? `<small>${daysLeft < 0 ? `${Math.abs(daysLeft)}d ago` : `${daysLeft}d left`}</small>` : ""}</div>
+              <div class="timeline-detail">
+                <button data-action="open-detail" data-id="${p.id}">${escapeHtml(p.programmeName)}</button>
+                <span class="muted">${escapeHtml(p.institutionName)}</span>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderCities(state) {
+  const cities = state.cities;
+  if (!cities.length) {
+    return `<section class="panel"><p class="empty-state">No city data available.</p></section>`;
+  }
+  return `
+    <section class="stack">
+      <section class="panel">
+        <div class="section-header">
+          <div><p class="eyebrow">City comparison</p><h2>${cities.length} cities</h2></div>
+        </div>
+        <p class="muted">Compare living costs, housing risk, and transport across all cities in the dataset.</p>
+      </section>
+      <div class="city-grid">
+        ${cities.map((city) => {
+          const programmeCount = state.allProgrammes.filter((p) => p.country === city.country && p.city === city.city).length;
+          return `
+            <article class="panel city-card">
+              <div class="section-header">
+                <div>
+                  <p class="eyebrow">${escapeHtml(city.country)}</p>
+                  <h3>${escapeHtml(city.city)}</h3>
+                </div>
+                <span class="chip">${programmeCount} programmes</span>
+              </div>
+              <div class="card-grid compact-grid">
+                <div><span>Room rent</span><strong>${formatRange(city.rentRoomLow, city.rentRoomHigh)}</strong></div>
+                <div><span>Non-rent / month</span><strong>${formatRange(city.monthlyNonRentLow, city.monthlyNonRentHigh)}</strong></div>
+                <div><span>Total / month</span><strong>${formatRange(city.monthlyTotalLow, city.monthlyTotalHigh)}</strong></div>
+                <div><span>Housing risk</span><strong>${escapeHtml(city.housingAvailabilityRisk || "n/a")}</strong></div>
+              </div>
+              ${city.transportNotes ? `<p class="subtle-note">${escapeHtml(city.transportNotes)}</p>` : ""}
+              ${city.comments ? `<p class="muted">${escapeHtml(city.comments)}</p>` : ""}
+              ${city.sourceDateChecked ? `<p class="muted">Checked ${escapeHtml(city.sourceDateChecked)}</p>` : ""}
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `;
 }
 
 export function renderApp(state) {
@@ -710,6 +887,7 @@ export function renderApp(state) {
     programmes: renderProgrammes,
     careers: renderCareers,
     saved: renderSaved,
+    cities: renderCities,
   }[state.route]?.(state) ?? renderDashboard(state);
 
   return `

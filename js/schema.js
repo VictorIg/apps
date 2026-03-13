@@ -299,6 +299,13 @@ function normalizeInstitution(row) {
     openDayUrl: normalizeText(row.official_open_day_url),
     notes: normalizeText(row.notes),
     sourceDateChecked: normalizeText(row.source_date_checked) || null,
+    qsWorldRank: parseNumber(row.qs_world_rank),
+    theWorldRank: normalizeText(row.the_world_rank) || null,
+    rankingBand: normalizeText(row.ranking_band) || "unranked",
+    nationalRankLabel: normalizeText(row.national_rank_label) || null,
+    accreditations: normalizeText(row.accreditations) || null,
+    studentSatisfactionScore: parseNumber(row.student_satisfaction_score),
+    graduateEmploymentRate: parseNumber(row.graduate_employment_rate),
   };
 }
 
