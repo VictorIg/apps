@@ -1,0 +1,8 @@
+{
+  "name": "uni-decision-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --experimental-test-isolation=none tests/decision-logic.test.js"
+  }
+}

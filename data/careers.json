@@ -1,0 +1,268 @@
+[
+  {
+    "field_family": "Business",
+    "description_1_sentence": "Business programmes train you to understand how organisations make money, coordinate people, and make operational decisions.",
+    "typical_tasks": [
+      "analyse markets and competitors",
+      "build spreadsheets and business cases",
+      "present recommendations",
+      "coordinate projects or teams"
+    ],
+    "what_students_misjudge": "Many students underestimate how much basic quant, statistics, and communication work shows up even in 'people' business roles.",
+    "academic_profile_fit": "Good for students who want versatile career options and can tolerate some ambiguity while still liking structured problem-solving.",
+    "math_intensity_1_to_5": 3,
+    "writing_intensity_1_to_5": 3,
+    "people_intensity_1_to_5": 4,
+    "ambiguity_tolerance_1_to_5": 4,
+    "common_entry_roles": [
+      "business analyst",
+      "operations trainee",
+      "marketing coordinator",
+      "sales analyst",
+      "supply-chain trainee"
+    ],
+    "sample_employers": [
+      "Unilever",
+      "PwC",
+      "Maersk",
+      "Booking.com",
+      "local SMEs and scale-ups"
+    ],
+    "interview_questions_for_insiders": [
+      "How spreadsheet-heavy is the first job?",
+      "Which specialisations actually matter for internships?",
+      "How much local language blocks entry-level hiring?"
+    ],
+    "youtube_search_queries": [
+      "day in the life business analyst europe",
+      "supply chain graduate role explained",
+      "marketing analyst entry level"
+    ],
+    "3_recommended_video_titles_or_channels": [
+      "Firm Learning",
+      "Slidebean career explainers",
+      "Productivity Game career videos"
+    ],
+    "red_flags_for_student": [
+      "If you hate presentations, teamwork, and open-ended case questions, a business degree can get old fast."
+    ],
+    "adjacent_fields_to_compare": [
+      "Economics",
+      "Communication",
+      "Industrial Engineering"
+    ]
+  },
+  {
+    "field_family": "Computing",
+    "description_1_sentence": "Computing programmes are about building, testing, and reasoning about software, data systems, and intelligent systems.",
+    "typical_tasks": [
+      "write code",
+      "debug systems",
+      "model data",
+      "read technical documentation",
+      "build projects"
+    ],
+    "what_students_misjudge": "Students often think the main hurdle is 'talent'; in reality it's sustained reps and comfort with being stuck.",
+    "academic_profile_fit": "Best for students who can sit with frustrating problems for long stretches and still keep going.",
+    "math_intensity_1_to_5": 4,
+    "writing_intensity_1_to_5": 2,
+    "people_intensity_1_to_5": 2,
+    "ambiguity_tolerance_1_to_5": 4,
+    "common_entry_roles": [
+      "software engineer",
+      "data analyst",
+      "QA engineer",
+      "IT consultant",
+      "junior ML engineer"
+    ],
+    "sample_employers": [
+      "SAP",
+      "ASML",
+      "Spotify",
+      "Booking.com",
+      "consultancies and startups"
+    ],
+    "interview_questions_for_insiders": [
+      "How much theory versus project work is there?",
+      "Do graduates ship real code before internships?",
+      "What percentage land software roles directly?"
+    ],
+    "youtube_search_queries": [
+      "computer science student day europe",
+      "software engineer internship europe",
+      "data science degree reality check"
+    ],
+    "3_recommended_video_titles_or_channels": [
+      "NeetCode",
+      "ThePrimeTime",
+      "Andrej Karpathy"
+    ],
+    "red_flags_for_student": [
+      "If you avoid debugging and want instant clarity all the time, this field will feel brutal."
+    ],
+    "adjacent_fields_to_compare": [
+      "Mathematics",
+      "Engineering",
+      "Business Analytics"
+    ]
+  },
+  {
+    "field_family": "Engineering",
+    "description_1_sentence": "Engineering programmes use maths and science to design, optimise, and operate physical or technical systems.",
+    "typical_tasks": [
+      "model systems",
+      "run lab or simulation work",
+      "design components",
+      "interpret measurements",
+      "work on technical projects"
+    ],
+    "what_students_misjudge": "A lot of people like the idea of engineering more than the actual grind of maths, physics, and iterative design.",
+    "academic_profile_fit": "Strong fit for students with solid maths foundations who want tangible systems and practical problem solving.",
+    "math_intensity_1_to_5": 5,
+    "writing_intensity_1_to_5": 2,
+    "people_intensity_1_to_5": 3,
+    "ambiguity_tolerance_1_to_5": 3,
+    "common_entry_roles": [
+      "junior engineer",
+      "process engineer",
+      "project engineer",
+      "technical consultant",
+      "R&D assistant"
+    ],
+    "sample_employers": [
+      "Bosch",
+      "Siemens",
+      "ABB",
+      "Arup",
+      "local manufacturing and energy firms"
+    ],
+    "interview_questions_for_insiders": [
+      "How much hands-on lab/project work is real versus brochure copy?",
+      "Which software tools do students actually learn?",
+      "How hard is it to get internships without local language?"
+    ],
+    "youtube_search_queries": [
+      "mechanical engineering student europe",
+      "industrial engineering career explained",
+      "civil engineering intern day in the life"
+    ],
+    "3_recommended_video_titles_or_channels": [
+      "Practical Engineering",
+      "Real Engineering",
+      "Lesics"
+    ],
+    "red_flags_for_student": [
+      "If your maths base is weak and you are not willing to fix it aggressively, engineering will punish you."
+    ],
+    "adjacent_fields_to_compare": [
+      "Computing",
+      "Physics",
+      "Industrial Design"
+    ]
+  },
+  {
+    "field_family": "Social Sciences",
+    "description_1_sentence": "Social-science degrees study behaviour, institutions, politics, society, and public issues using theory plus empirical methods.",
+    "typical_tasks": [
+      "read theory and research papers",
+      "write essays and policy briefs",
+      "analyse survey data",
+      "debate social or political questions"
+    ],
+    "what_students_misjudge": "Students often think it's all opinion; the better programmes still demand method, evidence, and disciplined writing.",
+    "academic_profile_fit": "Good for strong readers/writers who care about public issues and can handle abstract ideas plus some methods training.",
+    "math_intensity_1_to_5": 2,
+    "writing_intensity_1_to_5": 5,
+    "people_intensity_1_to_5": 3,
+    "ambiguity_tolerance_1_to_5": 5,
+    "common_entry_roles": [
+      "policy assistant",
+      "research assistant",
+      "communications officer",
+      "NGO programme assistant",
+      "public-sector trainee"
+    ],
+    "sample_employers": [
+      "NGOs",
+      "municipal governments",
+      "think tanks",
+      "EU institutions",
+      "research institutes"
+    ],
+    "interview_questions_for_insiders": [
+      "How quantitative is the methods component really?",
+      "What internships are realistic without local language?",
+      "Do graduates mostly need a master’s next?"
+    ],
+    "youtube_search_queries": [
+      "international relations career reality",
+      "psychology bachelor job options europe",
+      "public policy student day in life"
+    ],
+    "3_recommended_video_titles_or_channels": [
+      "CrashCourse",
+      "The School of Life (topic explainers)",
+      "policy/IR student vlogs"
+    ],
+    "red_flags_for_student": [
+      "If you want a clean straight-line path to one job title, many social-science degrees will feel too open-ended."
+    ],
+    "adjacent_fields_to_compare": [
+      "Law",
+      "Business",
+      "Communication"
+    ]
+  },
+  {
+    "field_family": "Life Sciences",
+    "description_1_sentence": "Life-science programmes study living systems from cells to populations, often mixing lab work with data and theory.",
+    "typical_tasks": [
+      "lab classes",
+      "analyse biological data",
+      "read scientific papers",
+      "design experiments",
+      "write reports"
+    ],
+    "what_students_misjudge": "People underestimate how much chemistry, statistics, and routine lab discipline show up early.",
+    "academic_profile_fit": "Strong fit for students who like biology enough to also tolerate chemistry, data, and careful procedure.",
+    "math_intensity_1_to_5": 3,
+    "writing_intensity_1_to_5": 3,
+    "people_intensity_1_to_5": 2,
+    "ambiguity_tolerance_1_to_5": 3,
+    "common_entry_roles": [
+      "lab assistant",
+      "clinical trials assistant",
+      "research technician",
+      "QA analyst in biotech/food"
+    ],
+    "sample_employers": [
+      "biotech firms",
+      "hospitals",
+      "universities",
+      "food/pharma companies"
+    ],
+    "interview_questions_for_insiders": [
+      "How much bench lab time is there?",
+      "What jobs are realistic with only the bachelor?",
+      "Are internships local-language dependent?"
+    ],
+    "youtube_search_queries": [
+      "biomedical science degree jobs europe",
+      "biology student lab day",
+      "biotech career bachelor degree"
+    ],
+    "3_recommended_video_titles_or_channels": [
+      "iBiology",
+      "Ninja Nerd",
+      "lab/student vlogs"
+    ],
+    "red_flags_for_student": [
+      "If you dislike lab routines and careful documentation, the field gets annoying fast."
+    ],
+    "adjacent_fields_to_compare": [
+      "Chemistry",
+      "Medicine",
+      "Data Science"
+    ]
+  }
+]

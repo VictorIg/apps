@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uni Decision App</title>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-a"></div>
+    <div class="ambient-glow ambient-glow-b"></div>
+    <div class="ambient-glow ambient-glow-c"></div>
+  </div>
+  <div id="app" class="app-shell">
+    <div class="loading-screen">
+      <p class="eyebrow">Uni</p>
+      <h1>Loading decision cockpit...</h1>
+      <p>Start a local server before opening this app. Example: <code>python -m http.server 8000</code></p>
+    </div>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
